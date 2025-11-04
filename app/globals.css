@@ -1,0 +1,201 @@
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial,sans-serif;padding:24px}
+/* ==== Basit tasarım yardımcıları ==== */
+.container { max-width: 960px; margin: 0 auto; padding: 16px; }
+.card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
+
+.hstack { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.header-actions a,
+.header-actions button,
+.btn { display: inline-flex; align-items: center; padding: 8px 12px;
+  border: 1px solid #d1d5db; border-radius: 8px; background: #fff; cursor: pointer; }
+.btn-primary { background: #4f46e5; color:#fff; border-color:#4338ca; }
+.btn-muted  { background: #f3f4f6; border-color:#9ca3af; }
+
+.muted { color:#6b7280; font-size:14px; }
+.section-title { font-size:16px; font-weight:600; margin: 0; }
+
+/* ==== Mobil uyum ==== */
+@media (max-width: 640px) {
+  h1 { font-size: 20px; }
+  .btn, .header-actions a, .header-actions button { padding: 10px 12px; }
+  .stack-sm { display:flex; flex-direction: column; gap: 6px; } /* butonları alta dizer */
+  .table-wrap { overflow-x:auto; -webkit-overflow-scrolling: touch; }
+  table { font-size: 14px; }
+}
+/* ====== Tema değişkenleri (Light) ====== */
+:root {
+  --bg: #ffffff;
+  --fg: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+
+  --btn-bg: #ffffff;
+  --btn-fg: #111827;
+  --btn-border: #d1d5db;
+
+  --btn-muted-bg: #f3f4f6;
+  --btn-muted-border: #9ca3af;
+
+  --btn-primary-bg: #4f46e5;
+  --btn-primary-border: #4338ca;
+  --btn-primary-fg: #ffffff;
+
+  --card-bg: #ffffff;
+}
+
+/* ====== Dark tema ====== */
+html[data-theme="dark"] {
+  --bg: #0b1020;
+  --fg: #e5e7eb;
+  --muted: #9ca3af;
+  --border: #20263a;
+
+  --btn-bg: #111827;
+  --btn-fg: #e5e7eb;
+  --btn-border: #374151;
+
+  --btn-muted-bg: #1f2937;
+  --btn-muted-border: #4b5563;
+
+  --btn-primary-bg: #6366f1;
+  --btn-primary-border: #4f46e5;
+  --btn-primary-fg: #ffffff;
+
+  --card-bg: #0f172a;
+}
+
+/* Sistem temasıyla başlamak için (kullanıcı seçimi yoksa) */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    color-scheme: dark;
+  }
+}
+
+/* ====== Temel uygulama renkleri ====== */
+html, body {
+  background: var(--bg);
+  color: var(--fg);
+}
+.tb-input-wrap{ position: relative; }
+.tb-input-wrap .tb-input{ padding-right: 42px; }
+
+/* Mevcut yardımcı sınıfları değişkenlerle bağla */
+.container { max-width: 960px; margin: 0 auto; padding: 16px; }
+.card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--card-bg); }
+.hstack { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.header-actions a, .header-actions button, .btn {
+  display: inline-flex; align-items: center; padding: 8px 12px;
+  border: 1px solid var(--btn-border); border-radius: 8px; background: var(--btn-bg);
+  color: var(--btn-fg); cursor: pointer;
+}
+.btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-fg); border-color: var(--btn-primary-border); }
+.btn-muted  { background: var(--btn-muted-bg); border-color: var(--btn-muted-border); }
+.muted { color: var(--muted); font-size: 14px; }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 640px) {
+  h1 { font-size: 20px; }
+  .stack-sm { display: flex; flex-direction: column; gap: 6px; }
+  table { font-size: 14px; }
+}
+
+.tb-eye-toggle{
+  position: absolute; right: 8px; top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid var(--tb-border);
+  background: var(--tb-card);
+  color: var(--tb-fg);
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  line-height: 1;
+}
+.tb-eye-toggle:hover{
+  border-color: color-mix(in oklab, var(--tb-accent) 60%, var(--tb-border));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--tb-accent) 14%, transparent);
+}
+
+
+
+/* ==== Login arka planı ==== */
+.food-bg { position: fixed; inset: 0; overflow: hidden; z-index: 0; background: var(--bg); }
+
+.food-floatX {
+  position: absolute;
+  user-select: none;
+  pointer-events: none;
+  opacity: .35;
+  animation-name: floatX;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: transform;
+}
+
+.food-floatY {
+  animation-name: floatY;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: transform;
+}
+
+.food-spin {
+  display: block;
+  text-shadow: 0 0 8px rgba(0,0,0,.08);
+  animation: spin 30s linear infinite;
+}
+
+.food-bg-gradient {
+  position: absolute; inset: -20%;
+  background:
+    radial-gradient(60% 60% at 20% 20%, rgba(255,180,120,0.18), transparent 60%),
+    radial-gradient(50% 50% at 80% 30%, rgba(120,220,180,0.16), transparent 60%),
+    radial-gradient(50% 50% at 40% 80%, rgba(140,160,255,0.16), transparent 60%);
+  filter: blur(40px);
+  animation: bgShift 22s ease-in-out infinite alternate;
+}
+
+.food-spin {
+  display: block;
+  text-shadow: 0 0 8px rgba(0,0,0,.08);
+}
+
+@keyframes floatX {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(20px); }
+}
+@keyframes floatY {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(-25px); }
+}
+@keyframes spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes bgShift {
+  0% { transform: translate3d(0,0,0) scale(1); }
+  100% { transform: translate3d(2%, -2%, 0) scale(1.05); }
+}
+
+.food-noise {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,\
+  <svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'>\
+  <filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncA type='table' tableValues='0 0 0 0.02 0.04 0.02 0'/></feComponentTransfer></filter>\
+  <rect width='120' height='120' filter='url(%23n)' opacity='0.25'/></svg>");
+  opacity: .08; mix-blend-mode: soft-light;
+}
+
+
+/* ==== Glass card (giriş kutusu) ==== */
+.glass {
+  background: color-mix(in oklab, var(--card-bg) 80%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow:
+    0 10px 30px rgba(0,0,0,.12),
+    inset 0 1px 0 rgba(255,255,255,.04);
+}

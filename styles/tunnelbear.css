@@ -1,0 +1,39 @@
+:root{
+  --tb-fg: var(--fg);
+  --tb-card: var(--card-bg);
+  --tb-border: var(--border);
+  --tb-accent: var(--btn-primary-bg);
+  --tb-muted: var(--muted);
+}
+
+.tb-auth{ display:grid; gap:16px; }            /* kartlar arasında daha fazla boşluk */
+.tb-card{
+  background: color-mix(in oklab, var(--tb-card) 90%, transparent);
+  border:1px solid var(--tb-border);
+  border-radius:16px; padding:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+.tb-stage{ height:250px; display:grid; place-items:center; } 
+.tb-bear-img{ width:220px; height:auto; display:block; }
+
+.tb-form{ display:grid; gap:10px; }
+.tb-title{ margin:0; font-weight:700; font-size:18px; text-align:center; }
+.tb-label{ font-size:13px; color:var(--tb-muted); }
+.tb-input{
+  width:100%; padding:10px 12px; border-radius:10px;
+  border:1px solid var(--tb-border);
+  background: var(--tb-card); color:var(--tb-fg); outline:none;
+}
+.tb-input:focus{
+  border-color: color-mix(in oklab, var(--tb-accent) 60%, var(--tb-border));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--tb-accent) 18%, transparent);
+}
+.tb-actions{ display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap; }
+.tb-full{ width:100%; margin-top:6px; }
+
+/* Mobil küçük ekran ayarı */
+@media (max-width: 640px){
+  .tb-stage{ height:180px; }
+  .tb-bear-img{ width:200px; }
+}

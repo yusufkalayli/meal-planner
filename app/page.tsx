@@ -1,0 +1,196 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { auth, db } from "../lib/firebase";
+import { collection, getDocs, doc, getDoc } from "firebase/firestore";
+import { weightedPick, type Recipe } from "../lib/recommender";
+import { loadAndEnsureSkipToday, addSkipTodayId } from "../lib/user";
+import { saveTodayMenu } from "../lib/history";
+import ThemeToggle from "../components/ThemeToggle"; // 
+import dynamic from "next/dynamic";
+const FoodBackdrop = dynamic(() => import("../components/FoodBackdrop"), { ssr: false });
+import "@/styles/tunnelbear.css";
+import TunnelBearLogin from "../components/TunnelBearLogin";
+
+
+export default function HomePage() {
+  const [email, setEmail] = useState<string | null>(null);
+  const [uid, setUid] = useState<string | null>(null);
+  const [inventory, setInventory] = useState<string[]>([]);
+  const [skipTodayIds, setSkipTodayIds] = useState<string[]>([]);
+  const [allRecipes, setAllRecipes] = useState<Recipe[]>([]);
+  const [breakfast, setBreakfast] = useState<Recipe | null>(null);
+  const [dinner, setDinner] = useState<Recipe | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+  // Oturum kontrolü
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (u) => {
+      if (u) {
+        setEmail(u.email ?? null);
+        setUid(u.uid);
+      } else {
+        setEmail(null);
+        setUid(null);
+        setInventory([]);
+        setSkipTodayIds([]);
+        setAllRecipes([]);
+        setBreakfast(null);
+        setDinner(null);
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  // Verileri yükle
+  useEffect(() => {
+    if (!uid) return;
+    (async () => {
+      setLoading(true);
+      const uref = doc(db, "users", uid);
+      const usnap = await getDoc(uref);
+      const udata = usnap.exists() ? (usnap.data() as any) : {};
+      const inv = Array.isArray(udata.inventory) ? (udata.inventory as string[]) : [];
+      setInventory(inv);
+
+      const st = await loadAndEnsureSkipToday(uid);
+      setSkipTodayIds(st.ids);
+
+      const snap = await getDocs(collection(db, "recipes"));
+      const all = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })) as Recipe[];
+      setAllRecipes(all);
+
+      pickAndSet(all, inv, st.ids);
+      setLoading(false);
+    })();
+  }, [uid]);
+
+  function pickAndSet(all: Recipe[], inv: string[], skip: string[]) {
+    const breakfasts = all.filter((r) => r.category === "kahvalti" && !skip.includes(r.id));
+    const dinners = all.filter((r) => r.category === "aksam" && !skip.includes(r.id));
+    setBreakfast(weightedPick(breakfasts, inv));
+    setDinner(weightedPick(dinners, inv));
+  }
+
+  async function skipToday(recipe: Recipe | null) {
+    if (!uid || !recipe) return;
+    const newIds = await addSkipTodayId(uid, recipe.id);
+    setSkipTodayIds(newIds);
+    pickAndSet(allRecipes, inventory, newIds);
+  }
+
+if (!email) {
+  return (
+    <main className="container" style={{ minHeight: "100svh", display: "grid", placeItems: "center", position: "relative", zIndex: 1 }}>
+      <div className="glass" style={{ width: "100%", maxWidth: 480, padding: 20 }}>
+  <TunnelBearLogin />
+  <p className="muted" style={{ textAlign: "center", marginTop: 8 }}>
+    Sağlıklı bir gün için giriş yap ✨
+  </p>
+</div>
+    </main>
+  );
+}
+
+
+  return (
+    <main className="container">
+      {/* Üst başlık */}
+      <div className="hstack" style={{ justifyContent: "space-between" }}>
+        <div>
+          <h1 style={{ fontSize: 24, fontWeight: 700 }}>Hoş geldin 👋</h1>
+          <p className="muted">Oturum: {email}</p>
+        </div>
+        <div className="hstack header-actions stack-sm">
+  <ThemeToggle />                               
+  <a href="/inventory" className="btn">Envanter</a>
+  <a href="/recipes" className="btn">Tarifler</a>
+  <a href="/history" className="btn">Geçmiş</a>
+  <button onClick={() => signOut(auth)} className="btn">Çıkış yap</button>
+</div>
+      </div>
+
+      {/* Menü kartı */}
+      <div className="card" style={{ marginTop: 16 }}>
+        <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Bugünün Menüsü</h2>
+
+        {loading ? (
+          <p>Öneriler hazırlanıyor...</p>
+        ) : (
+          <>
+            {/* Kahvaltı */}
+            <div style={{ marginBottom: 12 }}>
+              <h3 className="section-title">Kahvaltı</h3>
+              {breakfast ? (
+                <>
+                  <p>
+                    {breakfast.title} — {breakfast.calories ?? 0} kcal
+                    <br />
+                    <small className="muted">
+                      Malzemeler: {breakfast.ingredients?.join(", ") || "-"}
+                    </small>
+                  </p>
+                  <button onClick={() => skipToday(breakfast)} className="btn btn-muted" style={{ marginTop: 6 }}>
+                    🚫 Bugünlük atla
+                  </button>
+                </>
+              ) : (
+                <p>Uygun kahvaltı tarifi bulunamadı.</p>
+              )}
+            </div>
+
+            {/* Akşam */}
+            <div>
+              <h3 className="section-title">Akşam</h3>
+              {dinner ? (
+                <>
+                  <p>
+                    {dinner.title} — {dinner.calories ?? 0} kcal
+                    <br />
+                    <small className="muted">
+                      Malzemeler: {dinner.ingredients?.join(", ") || "-"}
+                    </small>
+                  </p>
+                  <button onClick={() => skipToday(dinner)} className="btn btn-muted" style={{ marginTop: 6 }}>
+                    🚫 Bugünlük atla
+                  </button>
+                </>
+              ) : (
+                <p>Uygun akşam tarifi bulunamadı.</p>
+              )}
+            </div>
+
+            {/* Menüyü kaydet */}
+            {(breakfast || dinner) && (
+              <div style={{ marginTop: 16 }}>
+                <button
+                  disabled={saving}
+                  onClick={async () => {
+                    if (!uid) return;
+                    try {
+                      setSaving(true);
+                      await saveTodayMenu(uid, breakfast, dinner);
+                      setSavedMsg("Bugünün menüsü kaydedildi ✅");
+                      setTimeout(() => setSavedMsg(null), 2500);
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                  className="btn btn-primary"
+                  style={{ marginTop: 6, opacity: saving ? 0.7 : 1 }}
+                >
+                  {saving ? "Kaydediliyor..." : "Menüyü kaydet"}
+                </button>
+                {savedMsg && <p style={{ marginTop: 8, color: "#16a34a", fontSize: 14 }}>{savedMsg}</p>}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
