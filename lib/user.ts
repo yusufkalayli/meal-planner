@@ -16,7 +16,6 @@ export async function loadAndEnsureSkipToday(uid: string) {
   const data = snap.exists() ? (snap.data() as any) : {};
   const st = data.skip_today || null;
 
-  // skip_today yoksa veya tarihi bugünden farklıysa sıfırla
   if (!st || st.date !== today || !Array.isArray(st.ids)) {
     await setDoc(
       ref,
@@ -32,16 +31,13 @@ export async function loadAndEnsureSkipToday(uid: string) {
   return { date: today, ids: st.ids as string[] };
 }
 
-/** Bugünlük atla listesine bir tarif ID'si ekler (tekrar eklemeye karşı güvenli) */
 export async function addSkipTodayId(uid: string, recipeId: string) {
   const ref = doc(db, "users", uid);
-  // arrayUnion ile tekrar eklenmez, güvenli
   await updateDoc(ref, {
     "skip_today.ids": arrayUnion(recipeId),
     updatedAt: serverTimestamp(),
   });
 
-  // çağıran yerin state güncellemesi yapabilmesi için yeni listeyi döndürmek istersen:
   const st = await loadAndEnsureSkipToday(uid);
   return st.ids;
 }
@@ -53,8 +49,8 @@ export async function ensureUserDoc(uid: string, email: string | null) {
   if (!snap.exists()) {
     await setDoc(ref, {
       email: email ?? null,
-      inventory: [],            // envanter (malzeme isimleri)
-      preferences: {},          // diyet tercihleri için yer
+      inventory: [],            
+      preferences: {},          
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
