@@ -1,6 +1,6 @@
 import "./globals.css";
 import type { ReactNode } from "react";
-import BackdropRoot from "../components/BackdropRoot"; // ⬅️ EKLE
+import BackdropRoot from "../components/BackdropRoot"; 
 
 export const metadata = {
   title: "Meal Planner",
@@ -20,10 +20,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
-      <body>
-        {/* 🔵 Arka plan artık HER sayfada çalışır */}
+      <body>   
         <BackdropRoot />
-        {/* 🔵 İçeriği arka plan üstüne taşı */}
         <div style={{ position: "relative", zIndex: 1 }}>
           {children}
         </div>

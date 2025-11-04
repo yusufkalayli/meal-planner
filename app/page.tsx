@@ -7,7 +7,7 @@ import { collection, getDocs, doc, getDoc } from "firebase/firestore";
 import { weightedPick, type Recipe } from "../lib/recommender";
 import { loadAndEnsureSkipToday, addSkipTodayId } from "../lib/user";
 import { saveTodayMenu } from "../lib/history";
-import ThemeToggle from "../components/ThemeToggle"; // 
+import ThemeToggle from "../components/ThemeToggle";  
 import dynamic from "next/dynamic";
 const FoodBackdrop = dynamic(() => import("../components/FoodBackdrop"), { ssr: false });
 import "@/styles/tunnelbear.css";
@@ -113,7 +113,7 @@ if (!email) {
 </div>
       </div>
 
-      {/* Menü kartı */}
+      {/* Menü */}
       <div className="card" style={{ marginTop: 16 }}>
         <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Bugünün Menüsü</h2>
 
