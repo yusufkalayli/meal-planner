@@ -106,7 +106,7 @@ export default function TunnelBearLogin() {
           style={{
             transform:
               focus === "email"
-                ? `translateY(-6px) rotate(${Math.min(watchIndex, 20) * 0.5 }deg)`
+                ? `translateY(-6px) rotate(${Math.min(watchIndex, 0) * 0.5 }deg)`
                 : "translateY(-6px)",
             transition: "transform .18s ease",
           }}
