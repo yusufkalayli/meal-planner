@@ -1,18 +1,16 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
-import { onAuthStateChanged, signOut } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../lib/firebase";
 import { collection, getDocs, doc, getDoc } from "firebase/firestore";
 import { weightedPick, type Recipe } from "../lib/recommender";
 import { loadAndEnsureSkipToday, addSkipTodayId } from "../lib/user";
 import { saveTodayMenu } from "../lib/history";
-import ThemeToggle from "../components/ThemeToggle";  
 import dynamic from "next/dynamic";
 const FoodBackdrop = dynamic(() => import("../components/FoodBackdrop"), { ssr: false });
 import "@/styles/tunnelbear.css";
 import TunnelBearLogin from "../components/TunnelBearLogin";
-
 
 export default function HomePage() {
   const [email, setEmail] = useState<string | null>(null);
@@ -25,6 +23,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [authReady, setAuthReady] = useState(false);
 
   // Oturum kontrolü
   useEffect(() => {
@@ -41,6 +40,7 @@ export default function HomePage() {
         setBreakfast(null);
         setDinner(null);
       }
+      setAuthReady(true);
     });
     return () => unsub();
   }, []);
@@ -50,21 +50,24 @@ export default function HomePage() {
     if (!uid) return;
     (async () => {
       setLoading(true);
-      const uref = doc(db, "users", uid);
-      const usnap = await getDoc(uref);
-      const udata = usnap.exists() ? (usnap.data() as any) : {};
-      const inv = Array.isArray(udata.inventory) ? (udata.inventory as string[]) : [];
-      setInventory(inv);
+      try {
+        const uref = doc(db, "users", uid);
+        const usnap = await getDoc(uref);
+        const udata = usnap.exists() ? (usnap.data() as any) : {};
+        const inv = Array.isArray(udata.inventory) ? (udata.inventory as string[]) : [];
+        setInventory(inv);
 
-      const st = await loadAndEnsureSkipToday(uid);
-      setSkipTodayIds(st.ids);
+        const st = await loadAndEnsureSkipToday(uid);
+        setSkipTodayIds(st.ids);
 
-      const snap = await getDocs(collection(db, "recipes"));
-      const all = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })) as Recipe[];
-      setAllRecipes(all);
+        const snap = await getDocs(collection(db, "recipes"));
+        const all = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })) as Recipe[];
+        setAllRecipes(all);
 
-      pickAndSet(all, inv, st.ids);
-      setLoading(false);
+        pickAndSet(all, inv, st.ids);
+      } finally {
+        setLoading(false);
+      }
     })();
   }, [uid]);
 
@@ -82,35 +85,36 @@ export default function HomePage() {
     pickAndSet(allRecipes, inventory, newIds);
   }
 
-if (!email) {
-  return (
-    <main className="container" style={{ minHeight: "100svh", display: "grid", placeItems: "center", position: "relative", zIndex: 1 }}>
-      <div className="glass" style={{ width: "100%", maxWidth: 480, padding: 20 }}>
-  <TunnelBearLogin />
-  <p className="muted" style={{ textAlign: "center", marginTop: 8 }}>
-    Sağlıklı bir gün için giriş yap ✨
-  </p>
-</div>
-    </main>
-  );
-}
+  if (!authReady) {
+    return null; // auth durumunu beklerken flash'ı önle
+  }
 
+  if (!email) {
+    return (
+      <main className="container" style={{ minHeight: "100svh", display: "grid", placeItems: "center", position: "relative", zIndex: 1 }}>
+        <div className="glass" style={{ width: "100%", maxWidth: 480, padding: 20 }}>
+          <TunnelBearLogin />
+          <p className="muted" style={{ textAlign: "center", marginTop: 8 }}>
+            Sağlıklı bir gün için giriş yap
+          </p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="container">
       {/* Üst başlık */}
       <div className="hstack" style={{ justifyContent: "space-between" }}>
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700 }}>Hoş geldin 👋</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 700 }}>Hoş geldin</h1>
           <p className="muted">Oturum: {email}</p>
         </div>
         <div className="hstack header-actions stack-sm">
-  <ThemeToggle />                               
-  <a href="/inventory" className="btn">Envanter</a>
-  <a href="/recipes" className="btn">Tarifler</a>
-  <a href="/history" className="btn">Geçmiş</a>
-  <button onClick={() => signOut(auth)} className="btn">Çıkış yap</button>
-</div>
+          <a href="/inventory" className="btn">Envanter</a>
+          <a href="/recipes" className="btn">Tarifler</a>
+          <a href="/history" className="btn">Geçmiş</a>
+        </div>
       </div>
 
       {/* Menü */}
@@ -126,15 +130,22 @@ if (!email) {
               <h3 className="section-title">Kahvaltı</h3>
               {breakfast ? (
                 <>
+                  {breakfast.imageUrl ? (
+                    <img
+                      src={breakfast.imageUrl}
+                      alt={breakfast.title}
+                      style={{ width: "100%", maxWidth: 560, aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 8, marginBottom: 8 }}
+                    />
+                  ) : null}
                   <p>
-                    {breakfast.title} — {breakfast.calories ?? 0} kcal
+                    {breakfast.title} · {breakfast.calories ?? 0} kcal
                     <br />
                     <small className="muted">
                       Malzemeler: {breakfast.ingredients?.join(", ") || "-"}
                     </small>
                   </p>
                   <button onClick={() => skipToday(breakfast)} className="btn btn-muted" style={{ marginTop: 6 }}>
-                    🚫 Bugünlük atla
+                    ➟ Bugünlük atla
                   </button>
                 </>
               ) : (
@@ -147,15 +158,22 @@ if (!email) {
               <h3 className="section-title">Akşam</h3>
               {dinner ? (
                 <>
+                  {dinner.imageUrl ? (
+                    <img
+                      src={dinner.imageUrl}
+                      alt={dinner.title}
+                      style={{ width: "100%", maxWidth: 560, aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 8, marginBottom: 8 }}
+                    />
+                  ) : null}
                   <p>
-                    {dinner.title} — {dinner.calories ?? 0} kcal
+                    {dinner.title} · {dinner.calories ?? 0} kcal
                     <br />
                     <small className="muted">
                       Malzemeler: {dinner.ingredients?.join(", ") || "-"}
                     </small>
                   </p>
                   <button onClick={() => skipToday(dinner)} className="btn btn-muted" style={{ marginTop: 6 }}>
-                    🚫 Bugünlük atla
+                    ➟ Bugünlük atla
                   </button>
                 </>
               ) : (
@@ -173,7 +191,7 @@ if (!email) {
                     try {
                       setSaving(true);
                       await saveTodayMenu(uid, breakfast, dinner);
-                      setSavedMsg("Bugünün menüsü kaydedildi ✅");
+                      setSavedMsg("Bugünün menüsü kaydedildi ✔️");
                       setTimeout(() => setSavedMsg(null), 2500);
                     } finally {
                       setSaving(false);
@@ -193,4 +211,3 @@ if (!email) {
     </main>
   );
 }
-

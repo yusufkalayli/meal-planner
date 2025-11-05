@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { db } from "../lib/firebase";
@@ -10,6 +10,7 @@ type Recipe = {
   category: string;
   ingredients: string[];
   calories: number;
+  imageUrl?: string;
 };
 
 export default function RecipeList() {
@@ -41,8 +42,22 @@ export default function RecipeList() {
             marginBottom: 10,
           }}
         >
+          {r.imageUrl ? (
+            <img
+              src={r.imageUrl}
+              alt={r.title}
+              style={{
+                width: "100%",
+                aspectRatio: "16 / 9",
+                objectFit: "cover",
+                borderRadius: 8,
+                marginBottom: 8,
+              }}
+              loading="lazy"
+            />
+          ) : null}
           <h3 style={{ fontSize: 18, fontWeight: 600 }}>{r.title}</h3>
-          <p style={{ color: "#6b7280" }}>{r.category} — {r.calories} kcal</p>
+          <p style={{ color: "#6b7280" }}>{r.category} · {r.calories} kcal</p>
           <p style={{ fontSize: 14, marginTop: 4 }}>
             Malzemeler: {r.ingredients.join(", ")}
           </p>

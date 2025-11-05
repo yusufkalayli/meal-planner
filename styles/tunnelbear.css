@@ -6,7 +6,7 @@
   --tb-muted: var(--muted);
 }
 
-.tb-auth{ display:grid; gap:16px; }            /* kartlar arasında daha fazla boşluk */
+.tb-auth{ display:grid; gap:16px; }            
 .tb-card{
   background: color-mix(in oklab, var(--tb-card) 90%, transparent);
   border:1px solid var(--tb-border);

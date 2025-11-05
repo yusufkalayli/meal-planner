@@ -1,5 +1,4 @@
 *{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial,sans-serif;padding:24px}
-/* ==== Basit tasarım yardımcıları ==== */
 .container { max-width: 960px; margin: 0 auto; padding: 16px; }
 .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
 
@@ -14,15 +13,14 @@
 .muted { color:#6b7280; font-size:14px; }
 .section-title { font-size:16px; font-weight:600; margin: 0; }
 
-/* ==== Mobil uyum ==== */
 @media (max-width: 640px) {
   h1 { font-size: 20px; }
   .btn, .header-actions a, .header-actions button { padding: 10px 12px; }
-  .stack-sm { display:flex; flex-direction: column; gap: 6px; } /* butonları alta dizer */
+  .stack-sm { display:flex; flex-direction: column; gap: 6px; } 
   .table-wrap { overflow-x:auto; -webkit-overflow-scrolling: touch; }
   table { font-size: 14px; }
 }
-/* ====== Tema değişkenleri (Light) ====== */
+
 :root {
   --bg: #ffffff;
   --fg: #111827;
@@ -43,7 +41,7 @@
   --card-bg: #ffffff;
 }
 
-/* ====== Dark tema ====== */
+
 html[data-theme="dark"] {
   --bg: #0b1020;
   --fg: #e5e7eb;
@@ -64,14 +62,14 @@ html[data-theme="dark"] {
   --card-bg: #0f172a;
 }
 
-/* Sistem temasıyla başlamak için (kullanıcı seçimi yoksa) */
+
 @media (prefers-color-scheme: dark) {
   html:not([data-theme]) {
     color-scheme: dark;
   }
 }
 
-/* ====== Temel uygulama renkleri ====== */
+
 html, body {
   background: var(--bg);
   color: var(--fg);
@@ -79,7 +77,6 @@ html, body {
 .tb-input-wrap{ position: relative; }
 .tb-input-wrap .tb-input{ padding-right: 42px; }
 
-/* Mevcut yardımcı sınıfları değişkenlerle bağla */
 .container { max-width: 960px; margin: 0 auto; padding: 16px; }
 .card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--card-bg); }
 .hstack { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -117,7 +114,6 @@ html, body {
 
 
 
-/* ==== Login arka planı ==== */
 .food-bg { position: fixed; inset: 0; overflow: hidden; z-index: 0; background: var(--bg); }
 
 .food-floatX {

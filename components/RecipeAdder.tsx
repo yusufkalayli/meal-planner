@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { db } from "../lib/firebase";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, doc, setDoc, serverTimestamp } from "firebase/firestore";
 
 export default function RecipeAdder() {
   const [title, setTitle] = useState("");
@@ -11,28 +11,37 @@ export default function RecipeAdder() {
   const [calories, setCalories] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
 
   const save = async () => {
     const t = title.trim();
     if (!t) return;
     setSaving(true);
-    await addDoc(collection(db, "recipes"), {
-      title: t,
-      category,
-      ingredients: ingredients
-        .split(",")
-        .map((i) => i.trim().toLowerCase())
-        .filter((i) => i),
-      calories: Number(calories) || 0,
-      approved: true,
-      createdAt: serverTimestamp(),
-    });
-    setTitle("");
-    setIngredients("");
-    setCalories("");
-    setMessage("Tarif eklendi ✅");
-    setSaving(false);
-    setTimeout(() => setMessage(""), 2000);
+    try {
+      const col = collection(db, "recipes");
+      const newRef = doc(col);
+
+      await setDoc(newRef, {
+        title: t,
+        category,
+        ingredients: ingredients
+          .split(",")
+          .map((i) => i.trim().toLowerCase())
+          .filter((i) => i),
+        calories: Number(calories) || 0,
+        approved: true,
+        imageUrl: imageUrl.trim() || null,
+        createdAt: serverTimestamp(),
+      });
+      setTitle("");
+      setIngredients("");
+      setCalories("");
+      setImageUrl("");
+      setMessage("Tarif eklendi 👍");
+    } finally {
+      setSaving(false);
+      setTimeout(() => setMessage(""), 2000);
+    }
   };
 
   return (
@@ -64,6 +73,15 @@ export default function RecipeAdder() {
         placeholder="Kalori (ör. 350)"
         style={{ width: "100%", padding: 8, marginBottom: 8 }}
       />
+      <div style={{ display: "grid", gap: 8, marginBottom: 8 }}>
+        <input
+          value={imageUrl}
+          onChange={(e) => setImageUrl(e.target.value)}
+          placeholder="Resim URL'si (isteğe bağlı)"
+          style={{ width: "100%", padding: 8 }}
+        />
+        <small className="muted">Sadece URL girin; dosya yükleme yok.</small>
+      </div>
       <button
         onClick={save}
         disabled={saving}

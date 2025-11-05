@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../../lib/firebase";
 import InventoryEditor from "../../components/InventoryEditor";
-import { ensureUserDoc } from "../../lib/user"; // ⬅️ ekle
+import { ensureUserDoc } from "../../lib/user"; 
 
 export default function InventoryPage() {
   const [uid, setUid] = useState<string | null>(null);
@@ -16,7 +16,7 @@ export default function InventoryPage() {
       if (u) {
         setUid(u.uid);
         setEmail(u.email ?? null);
-        await ensureUserDoc(u.uid, u.email ?? null); // ⬅️ EKLENDİ: belgeyi oluştur
+        await ensureUserDoc(u.uid, u.email ?? null); 
       } else {
         setUid(null);
         setEmail(null);

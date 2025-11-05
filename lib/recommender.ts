@@ -5,6 +5,7 @@ export type Recipe = {
   ingredients: string[];
   calories?: number;
   approved?: boolean;
+  imageUrl?: string;
 };
 
 export function scoreByInventory(recipe: Recipe, inventory: string[]) {

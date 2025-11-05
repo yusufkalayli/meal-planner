@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { ReactNode } from "react";
 import BackdropRoot from "../components/BackdropRoot"; 
+import AppHeader from "../components/AppHeader";
 
 export const metadata = {
   title: "Meal Planner",
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>   
         <BackdropRoot />
         <div style={{ position: "relative", zIndex: 1 }}>
+          <AppHeader />
           {children}
         </div>
       </body>
