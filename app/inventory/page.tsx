@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../../lib/firebase";
-import InventoryEditor from "../../components/InventoryEditor";
+import InventoryPanel from "../../components/InventoryPanel";
 import { ensureUserDoc } from "../../lib/user"; 
 
 export default function InventoryPage() {
@@ -39,7 +39,7 @@ export default function InventoryPage() {
         <a href="/" style={{padding:"8px 12px", border:"1px solid #d1d5db", borderRadius:8}}>Ana sayfa</a>
       </div>
 
-      <InventoryEditor uid={uid} />
+      <InventoryPanel uid={uid} />
     </main>
   );
 }

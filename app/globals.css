@@ -183,6 +183,11 @@ html, body {
   opacity: .08; mix-blend-mode: soft-light;
 }
 
+/* Reduce animations for users preferring reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .food-floatX, .food-floatY, .food-spin { animation: none !important; }
+}
+
 
 /* ==== Glass card (giriş kutusu) ==== */
 .glass {

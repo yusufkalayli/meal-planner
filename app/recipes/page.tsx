@@ -8,11 +8,16 @@ import { useEffect, useState } from "react";
 
 export default function RecipesPage() {
   const [loggedIn, setLoggedIn] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => setLoggedIn(!!u));
+    const unsub = onAuthStateChanged(auth, (u) => {
+      setLoggedIn(!!u);
+      setReady(true);
+    });
     return () => unsub();
   }, []);
+  if (!ready) return null;
 
   if (!loggedIn)
     return <main style={{ padding: 24 }}>Devam etmek için giriş yapın.</main>;

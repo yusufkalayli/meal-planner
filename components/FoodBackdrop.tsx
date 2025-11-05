@@ -17,10 +17,11 @@ type Item = {
 
 export default function FoodBackdrop() {
   const [items, setItems] = useState<Item[]>([]);
+  const [enabled, setEnabled] = useState(true);
 
   useEffect(() => {
     const arr: Item[] = [];
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 14; i++) {
       arr.push({
         id: i,
         left: Math.random() * 100,

@@ -35,6 +35,8 @@ export default function HistoryPage() {
     return () => unsub();
   }, []);
 
+  if (loading) return null; // auth yüklenirken flash'ı önle
+
   async function loadHistory(uid: string) {
     const q = query(collection(db, "users", uid, "history"), orderBy("date", "desc"));
     const snap = await getDocs(q);

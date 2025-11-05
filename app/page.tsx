@@ -24,6 +24,7 @@ export default function HomePage() {
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [suggested, setSuggested] = useState(false);
 
   // Oturum kontrolü
   useEffect(() => {
@@ -61,10 +62,15 @@ export default function HomePage() {
         setSkipTodayIds(st.ids);
 
         const snap = await getDocs(collection(db, "recipes"));
-        const all = snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })) as Recipe[];
+        const all = snap.docs.map((d) => {
+          const data = d.data() as any;
+          if (data.imageURL && !data.imageUrl) data.imageUrl = data.imageURL;
+          return { id: d.id, ...data } as Recipe;
+        });
         setAllRecipes(all);
-
-        pickAndSet(all, inv, st.ids);
+        setSuggested(false);
+        setBreakfast(null);
+        setDinner(null);
       } finally {
         setLoading(false);
       }
@@ -76,6 +82,12 @@ export default function HomePage() {
     const dinners = all.filter((r) => r.category === "aksam" && !skip.includes(r.id));
     setBreakfast(weightedPick(breakfasts, inv));
     setDinner(weightedPick(dinners, inv));
+  }
+
+  function suggestNow() {
+    if (!allRecipes.length) return;
+    pickAndSet(allRecipes, inventory, skipTodayIds);
+    setSuggested(true);
   }
 
   async function skipToday(recipe: Recipe | null) {
@@ -115,6 +127,11 @@ export default function HomePage() {
           <a href="/recipes" className="btn">Tarifler</a>
           <a href="/history" className="btn">Geçmiş</a>
         </div>
+      </div>
+      <div className="hstack" style={{ marginTop: 8 }}>
+        <button className="btn btn-primary" onClick={suggestNow} disabled={loading}>
+          {loading ? "Hazırlanıyor..." : "Bana Rastgele Menü Öner"}
+        </button>
       </div>
 
       {/* Menü */}
@@ -183,6 +200,11 @@ export default function HomePage() {
 
             {/* Menüyü kaydet */}
             {(breakfast || dinner) && (
+              <>
+                <div className="muted" style={{ marginTop: 12 }}>
+                  Günlük kalori: <strong>{((breakfast?.calories ?? 0) + (dinner?.calories ?? 0)) || 0} kcal</strong>
+                </div>
+              
               <div style={{ marginTop: 16 }}>
                 <button
                   disabled={saving}
@@ -204,6 +226,7 @@ export default function HomePage() {
                 </button>
                 {savedMsg && <p style={{ marginTop: 8, color: "#16a34a", fontSize: 14 }}>{savedMsg}</p>}
               </div>
+              </>
             )}
           </>
         )}

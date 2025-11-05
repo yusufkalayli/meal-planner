@@ -21,7 +21,12 @@ export default function RecipeList() {
     (async () => {
       const q = query(collection(db, "recipes"), orderBy("createdAt", "desc"));
       const snap = await getDocs(q);
-      setRecipes(snap.docs.map((d) => ({ id: d.id, ...(d.data() as any) })));
+      const arr = snap.docs.map((d) => {
+        const data = d.data() as any;
+        if (data.imageURL && !data.imageUrl) data.imageUrl = data.imageURL; // normalize olası alan adı
+        return { id: d.id, ...data } as Recipe;
+      });
+      setRecipes(arr);
       setLoading(false);
     })();
   }, []);
@@ -54,6 +59,9 @@ export default function RecipeList() {
                 marginBottom: 8,
               }}
               loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
             />
           ) : null}
           <h3 style={{ fontSize: 18, fontWeight: 600 }}>{r.title}</h3>
